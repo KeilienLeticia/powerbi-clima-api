@@ -1,0 +1,53 @@
+table dCalendario
+	lineageTag: 19d2a550-c57f-4813-888b-78e895d68d7c
+
+	column Date
+		lineageTag: f20d1fbd-4161-4d17-b2a6-706acf3c3a90
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		variation Variação
+			isDefault
+			relationship: b0ef968e-1e4d-4c55-b11e-b8c8fa80e2d4
+			defaultHierarchy: LocalDateTable_2c6aed1e-dbb8-44ca-919c-b4cceb616fb5.'Hierarquia de datas'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ano
+		lineageTag: 00580ede-d916-42ac-9d9c-e4641da1dd29
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MesNum
+		lineageTag: cf67d26c-684f-465c-b1fb-0722a6cd985b
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mes
+		lineageTag: 5542bae7-b39a-4793-a3ab-9b199dd164da
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnoMes
+		lineageTag: bc1fec2a-9e8d-4031-8e36-e4e1b8569747
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [AnoMes]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dCalendario = calculated
+		mode: import
+		source = ADDCOLUMNS(CALENDAR(DATE(2024,1,1), TODAY()+10), "Ano", YEAR([Date]), "MesNum", MONTH([Date]), "Mes", FORMAT([Date], "mmm"), "AnoMes", FORMAT([Date], "yyyy-mm"))
+

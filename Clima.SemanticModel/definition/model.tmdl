@@ -1,0 +1,24 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: pt-BR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode","MCP-PBIModeling"]
+
+annotation PBI_QueryOrder = ["DataInicio","DataFim","dCidades","fnClima","fClima","Medidas"]
+
+ref table dCalendario
+ref table DateTableTemplate_9347e461-05ed-4a1d-a73a-88be289757e3
+ref table LocalDateTable_2c6aed1e-dbb8-44ca-919c-b4cceb616fb5
+ref table dCidades
+ref table fClima
+ref table Medidas
+
+ref cultureInfo pt-BR
+

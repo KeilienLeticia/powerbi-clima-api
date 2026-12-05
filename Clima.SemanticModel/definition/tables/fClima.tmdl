@@ -1,0 +1,116 @@
+table fClima
+	lineageTag: d8d0bb08-e3d5-41d6-94f9-ec71a1784c29
+
+	column Cidade
+		dataType: string
+		lineageTag: 2d79d8a9-8e62-42e5-abe6-9d858443d197
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column Data
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7a60479b-14a0-4743-87c4-64d51ee90063
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column TempMax
+		dataType: double
+		lineageTag: 670b4f6f-a40a-4c87-bcf7-1f703ad8a688
+		summarizeBy: sum
+		sourceColumn: TempMax
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TempMin
+		dataType: double
+		lineageTag: 13a00035-24fa-4253-9c49-3922056a52a1
+		summarizeBy: sum
+		sourceColumn: TempMin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TempMedia
+		dataType: double
+		lineageTag: 9c6f37da-e858-43ff-abdd-d1646f57d544
+		summarizeBy: sum
+		sourceColumn: TempMedia
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ChuvaMM
+		dataType: double
+		lineageTag: 98c489ae-6537-4041-a62e-94a604ab8450
+		summarizeBy: sum
+		sourceColumn: ChuvaMM
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column VentoMaxKmh
+		dataType: double
+		lineageTag: 25346c66-b839-4c24-aeb6-9b68a83af577
+		summarizeBy: sum
+		sourceColumn: VentoMaxKmh
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Tipo
+		dataType: string
+		lineageTag: 1fb54fbf-a818-453e-a22d-21af7f1fd164
+		summarizeBy: none
+		sourceColumn: Tipo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fClima = m
+		mode: import
+		source =
+				let
+				    Cols = {"Data", "TempMax", "TempMin", "TempMedia", "ChuvaMM", "VentoMaxKmh"},
+				
+				    // 1) Para cada cidade, chama a função: histórico e previsão
+				    Hist = Table.AddColumn(dCidades, "Dados",
+				        each fnClima([Latitude], [Longitude], DataInicio, DataFim, true)),
+				    Prev = Table.AddColumn(dCidades, "Dados",
+				        each fnClima([Latitude], [Longitude], null, null, false)),
+				
+				    // 2) Expande as tabelas aninhadas e marca o tipo de cada linha
+				    HistExp = Table.AddColumn(
+				        Table.ExpandTableColumn(Table.SelectColumns(Hist, {"Cidade", "Dados"}), "Dados", Cols),
+				        "Tipo", each "Histórico", type text),
+				    PrevExp = Table.AddColumn(
+				        Table.ExpandTableColumn(Table.SelectColumns(Prev, {"Cidade", "Dados"}), "Dados", Cols),
+				        "Tipo", each if [Data] < Date.From(DateTime.LocalNow()) then "Histórico" else "Previsão", type text),
+				
+				    // 3) Da previsão, fica só o que vem depois do DataFim (evita dia repetido)
+				    PrevFiltrada = Table.SelectRows(PrevExp, each [Data] > DataFim),
+				
+				    // 4) Junta tudo
+				    Uniao = Table.Combine({HistExp, PrevFiltrada}),
+				    Tipos = Table.TransformColumnTypes(Uniao, {
+				        {"Data", type date}, {"TempMax", type number}, {"TempMin", type number},
+				        {"TempMedia", type number}, {"ChuvaMM", type number}, {"VentoMaxKmh", type number}
+				    })
+				in
+				    Tipos
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

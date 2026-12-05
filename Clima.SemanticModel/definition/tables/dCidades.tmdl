@@ -1,0 +1,66 @@
+table dCidades
+	lineageTag: 8a717dd5-2ba5-4b9d-87d4-d2a80a80217a
+
+	column Cidade
+		dataType: string
+		lineageTag: ec5d0bf9-0cd9-4081-a38f-dc445d231ded
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = Automatic
+
+	column UF
+		dataType: string
+		lineageTag: 92fcf589-f9aa-45fc-a6e0-462bad8c3447
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		lineageTag: 9939f7fd-b19e-424c-aed5-c6fdc0e10266
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Longitude
+		dataType: double
+		lineageTag: e5b66650-ee28-4dd9-926e-4e5592b30c51
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition dCidades = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(
+				        type table [Cidade = text, UF = text, Latitude = number, Longitude = number],
+				        {
+				            {"São Paulo",       "SP", -23.55, -46.63},
+				            {"Rio de Janeiro",  "RJ", -22.91, -43.17},
+				            {"Belo Horizonte",  "MG", -19.92, -43.94},
+				            {"Curitiba",        "PR", -25.43, -49.27},
+				            {"Porto Alegre",    "RS", -30.03, -51.23},
+				            {"Salvador",        "BA", -12.97, -38.50},
+				            {"Recife",          "PE",  -8.05, -34.88},
+				            {"Manaus",          "AM",  -3.12, -60.02},
+				            {"Brasília",        "DF", -15.79, -47.88}
+				        }
+				    )
+				in
+				    Fonte
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

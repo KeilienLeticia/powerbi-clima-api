@@ -1,0 +1,13 @@
+relationship b0ef968e-1e4d-4c55-b11e-b8c8fa80e2d4
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendario.Date
+	toColumn: LocalDateTable_2c6aed1e-dbb8-44ca-919c-b4cceb616fb5.Date
+
+relationship 14ad2f5d-4300-25ca-2447-ea9320d87186
+	fromColumn: fClima.Cidade
+	toColumn: dCidades.Cidade
+
+relationship 7c5e1e61-dd21-71d4-32cb-078d40db1a32
+	fromColumn: fClima.Data
+	toColumn: dCalendario.Date
+

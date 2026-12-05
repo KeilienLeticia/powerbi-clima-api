@@ -1,0 +1,64 @@
+table Medidas
+	lineageTag: 432d8a1d-50e8-41a9-9c1e-7e7047a0f1af
+
+	measure 'Temp Média' = AVERAGE(fClima[TempMedia])
+		lineageTag: ade357fa-87c9-4406-9670-6ed76877b235
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Chuva Total mm' = SUM(fClima[ChuvaMM])
+		lineageTag: b99d57ec-0fba-4bbc-b063-3aa7e2017962
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Dias com Chuva' = CALCULATE(COUNTROWS(fClima), fClima[ChuvaMM] >= 1)
+		formatString: 0
+		lineageTag: 1bf6955a-2acd-4576-a357-ff80a4fcee2e
+
+	measure 'Temp Máx Média' = AVERAGE(fClima[TempMax])
+		lineageTag: d23be474-0451-4a4f-a70c-97fee7b7eb60
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Temp Mín Média' = AVERAGE(fClima[TempMin])
+		lineageTag: 1c6ecca1-4b38-441d-b21f-0f2fcc0d3114
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Maior Temp' = MAX(fClima[TempMax])
+		lineageTag: dbeccb30-269f-463c-810b-3c416afacec0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Menor Temp' = MIN(fClima[TempMin])
+		lineageTag: c90952d0-b38b-43c1-8f61-87e5d6ef7938
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '% Dias com Chuva' = DIVIDE([Dias com Chuva], COUNTROWS(fClima))
+		lineageTag: 34d0e0e3-e384-4b34-ba82-a864916c6a78
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Amplitude Térmica' = [Temp Máx Média] - [Temp Mín Média]
+		lineageTag: 9690ef32-9b37-4e76-b311-2c6516a5a53b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Chuva Ano Anterior' = CALCULATE([Chuva Total mm] , SAMEPERIODLASTYEAR(dCalendario[Date]))
+		lineageTag: 4b4cc762-194f-48db-bf89-f3bff0973dcd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Coluna 1" = _t]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(Fonte,{{"Coluna 1", type text}}),
+				    #"Colunas Removidas" = Table.RemoveColumns(#"Tipo Alterado",{"Coluna 1"})
+				in
+				    #"Colunas Removidas"
+
+	annotation PBI_ResultType = Table
+

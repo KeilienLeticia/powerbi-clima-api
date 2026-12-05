@@ -1,0 +1,59 @@
+expression DataInicio = #date(2024, 1, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 5b21c227-a3f2-4ceb-9382-78cb10db4816
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Date
+
+expression DataFim = #date(2026, 11, 28) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: eba30e5f-d2d3-4a37-921b-1fbb997826ba
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Date
+
+expression fnClima =
+		(lat as number, lon as number, inicio as nullable date, fim as nullable date, historico as logical) as table =>
+		let
+		    // 1) Escolhe o endereço: histórico (archive) ou previsão (forecast)
+		    Host    = if historico then "https://archive-api.open-meteo.com" else "https://api.open-meteo.com",
+		    Caminho = if historico then "v1/archive" else "v1/forecast",
+		
+		    // 2) Converte número para texto com ponto decimal (a API exige -23.55, não -23,55)
+		    Txt = (n as number) => Number.ToText(n, "0.0000", "en-US"),
+		
+		    // 3) Monta os parâmetros da URL
+		    Opcoes = [
+		        latitude  = Txt(lat),
+		        longitude = Txt(lon),
+		        daily     = "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum,wind_speed_10m_max",
+		        timezone  = "America/Sao_Paulo"
+		    ],
+		    OpcoesData = if historico
+		        then Opcoes & [start_date = Date.ToText(inicio, "yyyy-MM-dd"), end_date = Date.ToText(fim, "yyyy-MM-dd")]
+		        else Opcoes & [forecast_days = "7", past_days = "10"],
+		
+		        // 4) Chama a API e lê o JSON
+		    Json = Json.Document(Web.Contents(Host, [
+		        RelativePath = Caminho,
+		        Query        = OpcoesData,
+		        Headers      = [#"Accept-Encoding" = "identity"]
+		    ])),
+		    D    = Json[daily],
+		    // 5) Transforma as listas do JSON em colunas
+		    Tabela = Table.FromColumns(
+		        {D[time], D[temperature_2m_max], D[temperature_2m_min], D[temperature_2m_mean], D[precipitation_sum], D[wind_speed_10m_max]},
+		        {"Data", "TempMax", "TempMin", "TempMedia", "ChuvaMM", "VentoMaxKmh"}
+		    ),
+		    Tipos = Table.TransformColumnTypes(Tabela, {
+		        {"Data", type date}, {"TempMax", type number}, {"TempMin", type number},
+		        {"TempMedia", type number}, {"ChuvaMM", type number}, {"VentoMaxKmh", type number}
+		    }, "en-US")
+		in
+		    Tipos
+	lineageTag: 6f3aca35-5f2a-47ce-8c7d-3e1e57524c63
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Function
+

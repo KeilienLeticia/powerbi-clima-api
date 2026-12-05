@@ -1,0 +1,86 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 236,
+            "y": 19
+          },
+          "nodeIndex": "dCidades",
+          "nodeLineageTag": "8a717dd5-2ba5-4b9d-87d4-d2a80a80217a",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 461,
+            "y": 369
+          },
+          "nodeIndex": "fClima",
+          "nodeLineageTag": "d8d0bb08-e3d5-41d6-94f9-ec71a1784c29",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 731,
+            "y": 0
+          },
+          "nodeIndex": "dCalendario",
+          "nodeLineageTag": "19d2a550-c57f-4813-888b-78e895d68d7c",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 779,
+            "y": 268.5
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "432d8a1d-50e8-41a9-9c1e-7e7047a0f1af",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 827,
+            "y": 220.5
+          },
+          "nodeIndex": "Temp Média",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}

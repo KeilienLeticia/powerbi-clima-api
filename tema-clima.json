@@ -1,0 +1,32 @@
+{
+  "name": "Clima BR",
+  "dataColors": ["#E4572E", "#111111", "#1FA67A", "#2C7BB6", "#FDAE61", "#ABD9E9", "#6B7280", "#1F3B57"],
+  "background": "#FFFFFF",
+  "foreground": "#2A2A2A",
+  "tableAccent": "#1FA67A",
+  "good": "#1FA67A",
+  "neutral": "#FDAE61",
+  "bad": "#D7191C",
+  "maximum": "#D7191C",
+  "center": "#FFFFBF",
+  "minimum": "#2C7BB6",
+  "textClasses": {
+    "title":  { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#2A2A2A" },
+    "header": { "fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#2A2A2A" },
+    "label":  { "fontFace": "Segoe UI", "fontSize": 10, "color": "#6B7280" },
+    "callout":{ "fontFace": "Segoe UI Bold", "fontSize": 20, "color": "#1F3B57" }
+  },
+  "visualStyles": {
+    "page": { "*": { "background": [{ "color": { "solid": { "color": "#F6F7F9" } }, "transparency": 0 }] } },
+    "*": { "*": {
+      "border": [{ "show": true, "color": { "solid": { "color": "#E5E7EB" } }, "radius": 6 }],
+      "title":  [{ "alignment": "center" }]
+    } },
+    "slicer": { "*": {
+      "background": [{ "color": { "solid": { "color": "#363B44" } }, "transparency": 0 }],
+      "border": [{ "show": false }],
+      "header": [{ "fontColor": { "solid": { "color": "#9AA1AB" } }, "textSize": 9 }],
+      "items":  [{ "fontColor": { "solid": { "color": "#FFFFFF" } }, "background": { "solid": { "color": "#363B44" } } }]
+    } }
+  }
+}
