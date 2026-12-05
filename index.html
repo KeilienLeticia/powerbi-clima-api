@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do Clima — Brasil</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --verde:#1fa67a; --verde-esc:#15805d; --lateral:#2b2f36; --lateral-2:#363b44;
+    --texto:#2a2a2a; --cinza:#6b7280; --borda:#e5e7eb; --fundo:#f6f7f9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,sans-serif;color:var(--texto);background:var(--fundo);height:100vh;display:flex;flex-direction:column}
+
+  /* topo */
+  header{background:#fff;border-bottom:1px solid var(--borda);display:flex;align-items:center;justify-content:space-between;padding:10px 24px}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo .barras{display:flex;gap:2px;align-items:flex-end;height:22px}
+  .logo .barras i{width:4px;background:var(--verde);border-radius:2px}
+  .logo strong{font-size:22px;letter-spacing:2px;color:#1f3b57}
+  .logo span{color:var(--cinza);font-size:13px;margin-left:8px}
+  nav a{margin-left:18px;font-size:13px;color:var(--cinza);text-decoration:none;text-transform:uppercase}
+  nav a.ativo{background:var(--verde);color:#fff;padding:6px 12px;border-radius:3px}
+
+  /* abas */
+  .abas{background:var(--lateral);display:flex}
+  .abas button{background:none;border:0;color:#cfd3da;padding:10px 22px;font-size:12px;text-transform:uppercase;cursor:pointer;font-weight:600}
+  .abas button.ativo{background:var(--verde);color:#fff}
+
+  main{flex:1;display:grid;grid-template-columns:230px 1fr 420px;min-height:0}
+
+  /* menu lateral */
+  aside{background:var(--lateral);color:#e6e8eb;overflow:auto}
+  .item{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--lateral-2);cursor:pointer}
+  .item:hover{background:var(--lateral-2)}
+  .item .ic{width:22px;height:22px;border:2px solid #cfd3da;border-radius:50%;display:grid;place-items:center;font-size:11px;flex-shrink:0}
+  .item small{display:block;color:#9aa1ab;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+  .item b{font-size:13px;font-weight:600}
+  .item select{margin-top:4px;width:100%;background:var(--lateral-2);color:#fff;border:1px solid #4a505a;padding:4px;border-radius:3px;font-size:12px}
+
+  /* mapa */
+  #mapa{height:100%;width:100%}
+  .legenda{background:#fff;padding:8px 10px;border-radius:4px;font-size:11px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+  .legenda .escala{width:140px;height:10px;background:linear-gradient(90deg,#2c7bb6,#abd9e9,#ffffbf,#fdae61,#d7191c);margin:4px 0}
+  .legenda .lim{display:flex;justify-content:space-between}
+
+  /* gráficos */
+  section.graficos{background:#fff;border-left:1px solid var(--borda);padding:16px 20px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+  .cartoes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .cartao{border:1px solid var(--borda);border-radius:6px;padding:8px;text-align:center}
+  .cartao small{color:var(--cinza);font-size:10px;text-transform:uppercase}
+  .cartao div{font-size:20px;font-weight:700;color:#1f3b57}
+  .bloco h3{text-align:center;font-size:15px}
+  .bloco p{text-align:center;font-size:11px;color:var(--cinza);margin-bottom:6px}
+  .bloco .nota{font-size:10px;color:var(--cinza);text-align:center;margin-top:4px}
+  canvas{max-height:200px}
+
+  footer{background:#fff;border-top:1px solid var(--borda);padding:8px 24px;font-size:11px;color:var(--cinza);display:flex;justify-content:space-between}
+  .carregando{position:fixed;inset:0;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:14px;z-index:9999}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="barras"><i style="height:8px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:12px"></i></div>
+    <strong>CLIMA BR</strong><span>Informação climática das capitais brasileiras</span>
+  </div>
+  <nav><a class="ativo" href="#">Dados</a><a href="#">O projeto</a><a href="#">Ajuda</a></nav>
+</header>
+
+<div class="abas">
+  <button class="ativo">Clima</button><button>Comparação</button><button>Previsão</button>
+</div>
+
+<main>
+  <aside>
+    <div class="item"><div class="ic">📍</div><div style="flex:1"><small>Cidade</small><select id="selCidade"></select></div></div>
+    <div class="item"><div class="ic">📅</div><div style="flex:1"><small>Ano</small><select id="selAno"></select></div></div>
+    <div class="item"><div class="ic">🌡</div><div style="flex:1"><small>Variável do mapa</small>
+      <select id="selVar">
+        <option value="tmed">Temperatura média</option>
+        <option value="chuva">Chuva total</option>
+      </select></div></div>
+    <div class="item"><div class="ic">📊</div><div><small>Estatística</small><b>Média do ano</b></div></div>
+    <div class="item"><div class="ic">🌐</div><div><small>Fonte</small><b>Open-Meteo (ERA5)</b></div></div>
+  </aside>
+
+  <div id="mapa"></div>
+
+  <section class="graficos">
+    <div class="cartoes">
+      <div class="cartao"><small>Temp. média</small><div id="kTmed">–</div></div>
+      <div class="cartao"><small>Chuva total</small><div id="kChuva">–</div></div>
+      <div class="cartao"><small>Dias c/ chuva</small><div id="kDias">–</div></div>
+    </div>
+    <div class="bloco">
+      <h3>Temperatura média mensal</h3>
+      <p id="sub1"></p>
+      <canvas id="g1"></canvas>
+    </div>
+    <div class="bloco">
+      <h3>Temperatura diária</h3>
+      <p id="sub2"></p>
+      <canvas id="g2"></canvas>
+      <div class="nota">Máxima, média e mínima diárias (°C)</div>
+    </div>
+  </section>
+</main>
+
+<footer><span>Dados: Open-Meteo.com (licença CC BY 4.0)</span><span>Projeto Power BI — Clima</span></footer>
+<div class="carregando" id="load">Carregando dados da API…</div>
+
+<script>
+const CIDADES = [
+  ["São Paulo","SP",-23.55,-46.63],["Rio de Janeiro","RJ",-22.91,-43.17],["Belo Horizonte","MG",-19.92,-43.94],
+  ["Curitiba","PR",-25.43,-49.27],["Porto Alegre","RS",-30.03,-51.23],["Salvador","BA",-12.97,-38.50],
+  ["Recife","PE",-8.05,-34.88],["Manaus","AM",-3.12,-60.02],["Brasília","DF",-15.79,-47.88]
+];
+const INICIO = "2024-01-01";
+const fim = new Date(Date.now() - 6*864e5).toISOString().slice(0,10);
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const dados = {}; // cidade -> {time,tmax,tmin,tmed,chuva}
+
+async function carregar(){
+  // uma chamada só, com todas as coordenadas separadas por vírgula
+  const url = "https://archive-api.open-meteo.com/v1/archive?" + new URLSearchParams({
+    latitude: CIDADES.map(c=>c[2]).join(","),
+    longitude: CIDADES.map(c=>c[3]).join(","),
+    start_date: INICIO, end_date: fim, timezone: "America/Sao_Paulo",
+    daily: "temperature_2m_max,temperature_2m_min,temperature_2m_mean,precipitation_sum"
+  });
+  const r = await (await fetch(url)).json();
+  (Array.isArray(r) ? r : [r]).forEach((x,i)=>{
+    const d = x.daily;
+    dados[CIDADES[i][0]] = {time:d.time, tmax:d.temperature_2m_max, tmin:d.temperature_2m_min,
+                            tmed:d.temperature_2m_mean, chuva:d.precipitation_sum};
+  });
+}
+
+function filtrarAno(c, ano){
+  const d = dados[c], idx = d.time.map((t,i)=>t.startsWith(ano)?i:-1).filter(i=>i>=0);
+  const pega = k => idx.map(i=>d[k][i]);
+  return {time:pega("time"), tmax:pega("tmax"), tmin:pega("tmin"), tmed:pega("tmed"), chuva:pega("chuva")};
+}
+const media = a => { const v=a.filter(x=>x!=null); return v.reduce((s,x)=>s+x,0)/v.length; };
+const soma  = a => a.filter(x=>x!=null).reduce((s,x)=>s+x,0);
+
+// ---------- mapa ----------
+const mapa = L.map("mapa",{zoomControl:true}).setView([-15,-52],4);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+  {attribution:"© OpenStreetMap © CARTO"}).addTo(mapa);
+let camada = L.layerGroup().addTo(mapa);
+const legenda = L.control({position:"bottomleft"});
+legenda.onAdd = () => { const div=L.DomUtil.create("div","legenda"); div.id="leg"; return div; };
+legenda.addTo(mapa);
+
+function cor(t){ // 0..1 -> azul..vermelho
+  const cs=[[44,123,182],[171,217,233],[255,255,191],[253,174,97],[215,25,28]];
+  const p=Math.min(Math.max(t,0),1)*(cs.length-1), i=Math.floor(p), f=p-i, a=cs[i], b=cs[Math.min(i+1,cs.length-1)];
+  return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(",")})`;
+}
+
+function desenharMapa(){
+  const ano=selAno.value, v=selVar.value;
+  const vals = CIDADES.map(c=>{ const f=filtrarAno(c[0],ano); return v==="tmed"?media(f.tmed):soma(f.chuva); });
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  camada.clearLayers();
+  CIDADES.forEach((c,i)=>{
+    const t=(vals[i]-mn)/(mx-mn||1);
+    const fill = v==="chuva" ? cor(1-t) : cor(t);
+    L.circleMarker([c[2],c[3]],{radius:10+t*14,fillColor:fill,color:c[0]===selCidade.value?"#111":"#fff",
+      weight:c[0]===selCidade.value?3:1.5,fillOpacity:.85})
+     .bindTooltip(`<b>${c[0]} (${c[1]})</b><br>${v==="tmed"?vals[i].toFixed(1)+" °C":Math.round(vals[i])+" mm"}`)
+     .on("click",()=>{selCidade.value=c[0]; atualizar();})
+     .addTo(camada);
+  });
+  const un = v==="tmed"?"°C":"mm";
+  const esc = v==="chuva" ? "linear-gradient(90deg,#d7191c,#fdae61,#ffffbf,#abd9e9,#2c7bb6)" : "";
+  document.getElementById("leg").innerHTML =
+    `<b>${v==="tmed"?"Temperatura média":"Chuva total"} ${ano}</b><div class="escala" style="${esc?'background:'+esc:''}"></div>
+     <div class="lim"><span>${mn.toFixed(v==="tmed"?1:0)} ${un}</span><span>${mx.toFixed(v==="tmed"?1:0)} ${un}</span></div>`;
+}
+
+// ---------- gráficos ----------
+Chart.defaults.font.size = 10;
+const g1 = new Chart(document.getElementById("g1"),{type:"line",
+  data:{labels:MESES,datasets:[{label:"Média",data:[],borderColor:"#111",backgroundColor:"#111",pointRadius:4,tension:.35}]},
+  options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:"°C"}}}}});
+const g2 = new Chart(document.getElementById("g2"),{type:"line",
+  data:{labels:[],datasets:[
+    {label:"Máxima",data:[],borderColor:"#e4572e",pointRadius:0,borderWidth:1.2},
+    {label:"Média",data:[],borderColor:"#111",pointRadius:0,borderWidth:1.5},
+    {label:"Mínima",data:[],borderColor:"#1fa67a",pointRadius:0,borderWidth:1.2}]},
+  options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}},
+    scales:{x:{ticks:{maxTicksLimit:12,callback:function(v){const t=this.getLabelForValue(v);return MESES[+t.slice(5,7)-1];}}},
+            y:{title:{display:true,text:"°C"}}}}});
+
+function desenharGraficos(){
+  const c=selCidade.value, ano=selAno.value, f=filtrarAno(c,ano);
+  const porMes = MESES.map((_,m)=>media(f.tmed.filter((_,i)=>+f.time[i].slice(5,7)===m+1)));
+  g1.data.datasets[0].data = porMes.map(x=>isNaN(x)?null:+x.toFixed(1)); g1.update();
+  g2.data.labels=f.time; g2.data.datasets[0].data=f.tmax; g2.data.datasets[1].data=f.tmed; g2.data.datasets[2].data=f.tmin; g2.update();
+  sub1.textContent = sub2.textContent = `${c} · ${ano}`;
+  kTmed.textContent = media(f.tmed).toFixed(1)+" °C";
+  kChuva.textContent = Math.round(soma(f.chuva))+" mm";
+  kDias.textContent = f.chuva.filter(x=>x>=1).length;
+}
+
+function atualizar(){ desenharMapa(); desenharGraficos(); }
+
+(async()=>{
+  CIDADES.forEach(c=>selCidade.add(new Option(`${c[0]} (${c[1]})`, c[0])));
+  const anoAtual = +fim.slice(0,4);
+  for(let a=anoAtual; a>=2024; a--) selAno.add(new Option(a, String(a)));
+  try { await carregar(); load.remove(); atualizar(); }
+  catch(e){ load.textContent = "Erro ao buscar dados da API: " + e.message; }
+  [selCidade,selAno,selVar].forEach(s=>s.onchange=atualizar);
+})();
+</script>
+</body>
+</html>
