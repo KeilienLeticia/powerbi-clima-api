@@ -7,7 +7,7 @@ Construí um painel que busca dados climáticos direto de uma API (Open-Meteo), 
 • Web.Contents com RelativePath/Query, para permitir atualização agendada no Power BI Service
 • Modelagem em estrela (fato + dimensões de cidade e calendário)
 • DAX: médias, dias com chuva, amplitude térmica e comparação com o ano anterior (SAMEPERIODLASTYEAR)
-• Tema e layout próprios, prototipados antes em HTML/CSS
+• Tema e layout próprios, e uma versão web (HTML/CSS/JavaScript) com mapa, comparação entre capitais e previsão de 7 dias
 
 💡 Alguns aprendizados:
 → A API manda decimal com ponto; o Power BI em português lê com vírgula. Um detalhe que muda tudo!
@@ -16,6 +16,7 @@ Construí um painel que busca dados climáticos direto de uma API (Open-Meteo), 
 
 📊 Alguns resultados: Manaus foi a capital com mais chuva no período, e a curva mensal mostra bem o verão mais quente (fev) e o inverno mais frio (jul).
 
-O projeto está no GitHub: https://github.com/KeilienLeticia/powerbi-clima-api
+🌐 Teste a versão web interativa: https://keilienleticia.github.io/powerbi-clima-api/
+💻 Código e arquivos do Power BI no GitHub: https://github.com/KeilienLeticia/powerbi-clima-api
 
 #PowerBI #DAX #PowerQuery #API #DataAnalytics #AnaliseDeDados #BusinessIntelligence
