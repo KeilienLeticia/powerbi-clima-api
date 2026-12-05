@@ -16,6 +16,6 @@ Construí um painel que busca dados climáticos direto de uma API (Open-Meteo), 
 
 📊 Alguns resultados: Manaus foi a capital com mais chuva no período, e a curva mensal mostra bem o verão mais quente (fev) e o inverno mais frio (jul).
 
-O projeto está no GitHub: [COLE O LINK AQUI]
+O projeto está no GitHub: https://github.com/KeilienLeticia/powerbi-clima-api
 
 #PowerBI #DAX #PowerQuery #API #DataAnalytics #AnaliseDeDados #BusinessIntelligence
