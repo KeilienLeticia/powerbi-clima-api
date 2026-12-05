@@ -2,7 +2,7 @@
 
 Painel em Power BI com dados climáticos diários das 9 principais capitais brasileiras, consumidos direto de uma **API pública** (sem chave), com histórico desde 2024 e **previsão para 7 dias**.
 
-![Painel](imagens/painel.png)
+![Painel](imagens/painel.jpg)
 
 ## O que o painel mostra
 - Temperatura média, chuva total e dias com chuva (cartões)
