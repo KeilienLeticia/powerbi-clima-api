@@ -1,0 +1,21 @@
+🌦️ Novo projeto no portfólio: Clima BR — Power BI + API pública
+
+Construí um painel que busca dados climáticos direto de uma API (Open-Meteo), sem planilha e sem cópia manual: são as 9 principais capitais brasileiras, com histórico diário desde 2024 e previsão para os próximos 7 dias.
+
+🔧 O que eu pratiquei:
+• Power Query (M): criei uma função que chama a API para cada cidade e transforma o JSON em tabela
+• Web.Contents com RelativePath/Query, para permitir atualização agendada no Power BI Service
+• Modelagem em estrela (fato + dimensões de cidade e calendário)
+• DAX: médias, dias com chuva, amplitude térmica e comparação com o ano anterior (SAMEPERIODLASTYEAR)
+• Tema e layout próprios, prototipados antes em HTML/CSS
+
+💡 Alguns aprendizados:
+→ A API manda decimal com ponto; o Power BI em português lê com vírgula. Um detalhe que muda tudo!
+→ Resolvi um erro de descompactação da resposta ajustando o cabeçalho da requisição
+→ O histórico chega com ~5 dias de atraso, então completei o período com a previsão
+
+📊 Alguns resultados: Manaus foi a capital com mais chuva no período, e a curva mensal mostra bem o verão mais quente (fev) e o inverno mais frio (jul).
+
+O projeto está no GitHub: [COLE O LINK AQUI]
+
+#PowerBI #DAX #PowerQuery #API #DataAnalytics #AnaliseDeDados #BusinessIntelligence
