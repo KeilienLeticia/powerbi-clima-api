@@ -151,8 +151,8 @@ const soma  = a => a.filter(x=>x!=null).reduce((s,x)=>s+x,0);
 
 // ---------- mapa ----------
 const mapa = L.map("mapa",{zoomControl:true}).setView([-15,-52],4);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  {attribution:"© OpenStreetMap © CARTO"}).addTo(mapa);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {attribution:"© OpenStreetMap", maxZoom:19}).addTo(mapa);
 let camada = L.layerGroup().addTo(mapa);
 const legenda = L.control({position:"bottomleft"});
 legenda.onAdd = () => { const div=L.DomUtil.create("div","legenda"); div.id="leg"; return div; };
