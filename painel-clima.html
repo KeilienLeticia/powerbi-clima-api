@@ -350,6 +350,8 @@ function atualizar(){
   try { await carregar(); load.remove(); atualizar(); }
   catch(e){ load.textContent = "Erro ao buscar dados da API: " + e.message; }
   [selCidade,selAno,selVar].forEach(s=>s.onchange=atualizar);
+  const abaUrl = {"#comparacao":"vComp","#previsao":"vPrev"}[location.hash];
+  if (abaUrl) document.querySelector(`[data-aba=${abaUrl}]`).click();
 })();
 </script>
 </body>
