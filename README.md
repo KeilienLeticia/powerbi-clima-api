@@ -11,6 +11,22 @@ Painel em Power BI com dados climáticos diários das 9 principais capitais bras
 - Temperatura diária: máxima, média e mínima
 - Filtros por cidade, ano e histórico/previsão
 
+## 🌐 Versão web interativa
+Acesse: **https://keilienleticia.github.io/powerbi-clima-api/**
+
+Protótipo em HTML/CSS/JavaScript que consome a mesma API ao vivo, com três abas:
+
+**Clima:** mapa com temperatura média ou chuva por capital, cartões e gráficos da cidade selecionada
+![Aba Clima](imagens/web-clima.png)
+
+**Comparação:** ranking das capitais em temperatura e chuva, com tabela resumo
+([abrir](https://keilienleticia.github.io/powerbi-clima-api/#comparacao))
+![Aba Comparação](imagens/web-comparacao.png)
+
+**Previsão:** próximos 7 dias de todas as capitais, com máxima, mínima e chuva prevista
+([abrir](https://keilienleticia.github.io/powerbi-clima-api/#previsao))
+![Aba Previsão](imagens/web-previsao.png)
+
 ## Como foi feito
 
 **1. Coleta (Power Query / M)**
