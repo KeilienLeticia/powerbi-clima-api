@@ -332,6 +332,7 @@ document.querySelectorAll(".abas button").forEach(bt => bt.onclick = () => {
   abaAtual = bt.dataset.aba;
   document.querySelectorAll(".vista").forEach(v => v.classList.toggle("ativa", v.id === abaAtual));
   if (abaAtual === "mapa") mapa.invalidateSize();
+  [gCompT, gCompC, gPrev].forEach(g => g.resize());
   atualizar();
 });
 
