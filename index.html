@@ -59,6 +59,24 @@
   canvas{max-height:200px}
 
   footer{background:#fff;border-top:1px solid var(--borda);padding:8px 24px;font-size:11px;color:var(--cinza);display:flex;justify-content:space-between}
+  /* abas Comparação e Previsão */
+  #centro{position:relative;min-height:0}
+  .vista{position:absolute;inset:0;background:var(--fundo);overflow:auto;padding:18px 22px;display:none}
+  .vista.ativa{display:block}
+  .vista h2{font-size:17px;color:#1f3b57;margin-bottom:2px}
+  .vista .sub{font-size:12px;color:var(--cinza);margin-bottom:14px}
+  .grade2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  .caixa{background:#fff;border:1px solid var(--borda);border-radius:6px;padding:12px 14px}
+  .caixa h3{font-size:13px;text-align:center;margin-bottom:8px}
+  .caixa canvas{max-height:280px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--borda);text-align:center}
+  th{background:#f0f2f5;color:#1f3b57;font-weight:600}
+  td:first-child,th:first-child{text-align:left}
+  tr.sel td{background:#e8f6f0;font-weight:600}
+  .dia .max{color:#e4572e;font-weight:600}
+  .dia .min{color:#1fa67a}
+  .dia .ch{display:block;font-size:10px;color:#2c7bb6}
   .carregando{position:fixed;inset:0;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:14px;z-index:9999}
 </style>
 </head>
@@ -73,7 +91,7 @@
 </header>
 
 <div class="abas">
-  <button class="ativo">Clima</button><button>Comparação</button><button>Previsão</button>
+  <button class="ativo" data-aba="mapa">Clima</button><button data-aba="vComp">Comparação</button><button data-aba="vPrev">Previsão</button>
 </div>
 
 <main>
@@ -89,7 +107,32 @@
     <div class="item"><div class="ic">🌐</div><div><small>Fonte</small><b>Open-Meteo (ERA5)</b></div></div>
   </aside>
 
-  <div id="mapa"></div>
+  <div id="centro">
+    <div id="mapa" style="position:absolute;inset:0"></div>
+
+    <div class="vista" id="vComp">
+      <h2>Comparação entre capitais</h2>
+      <div class="sub" id="compSub"></div>
+      <div class="grade2">
+        <div class="caixa"><h3>Temperatura média (°C)</h3><canvas id="gCompT"></canvas></div>
+        <div class="caixa"><h3>Chuva total (mm)</h3><canvas id="gCompC"></canvas></div>
+      </div>
+      <div class="caixa">
+        <h3>Resumo por capital</h3>
+        <table id="tabComp"></table>
+      </div>
+    </div>
+
+    <div class="vista" id="vPrev">
+      <h2>Previsão para os próximos 7 dias</h2>
+      <div class="sub">Máxima / mínima (°C) e chuva prevista (mm) · fonte: Open-Meteo Forecast</div>
+      <div class="caixa" style="margin-bottom:16px">
+        <h3 id="prevTit"></h3>
+        <canvas id="gPrev"></canvas>
+      </div>
+      <div class="caixa"><table id="tabPrev"></table></div>
+    </div>
+  </div>
 
   <section class="graficos">
     <div class="cartoes">
@@ -210,7 +253,94 @@ function desenharGraficos(){
   kDias.textContent = f.chuva.filter(x=>x>=1).length;
 }
 
-function atualizar(){ desenharMapa(); desenharGraficos(); }
+// ---------- aba Comparação ----------
+const barra = (id, cor) => new Chart(document.getElementById(id), {type:"bar",
+  data:{labels:[], datasets:[{data:[], backgroundColor:[], borderRadius:3}]},
+  options:{indexAxis:"y", plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}}}});
+const gCompT = barra("gCompT"), gCompC = barra("gCompC");
+
+function desenharComparacao(){
+  const ano = selAno.value, sel = selCidade.value;
+  const linhas = CIDADES.map(c=>{
+    const f = filtrarAno(c[0], ano);
+    return {cid:c[0], uf:c[1], tmed:media(f.tmed), tmax:Math.max(...f.tmax.filter(x=>x!=null)),
+            tmin:Math.min(...f.tmin.filter(x=>x!=null)), chuva:soma(f.chuva), dias:f.chuva.filter(x=>x>=1).length};
+  });
+  const ord = (k) => [...linhas].sort((a,b)=>b[k]-a[k]);
+  const preencher = (g, k, cA, cB) => {
+    const o = ord(k);
+    g.data.labels = o.map(l=>l.cid);
+    g.data.datasets[0].data = o.map(l=>+l[k].toFixed(1));
+    g.data.datasets[0].backgroundColor = o.map(l=>l.cid===sel ? cA : cB);
+    g.update();
+  };
+  preencher(gCompT, "tmed", "#e4572e", "#f4a582");
+  preencher(gCompC, "chuva", "#1f3b57", "#2c7bb6");
+  compSub.textContent = `Ano ${ano} · cidade selecionada em destaque: ${sel}`;
+  tabComp.innerHTML = "<tr><th>Capital</th><th>Temp. média</th><th>Maior máx.</th><th>Menor mín.</th><th>Chuva total</th><th>Dias c/ chuva</th></tr>" +
+    ord("tmed").map(l=>`<tr class="${l.cid===sel?"sel":""}"><td>${l.cid} (${l.uf})</td><td>${l.tmed.toFixed(1)} °C</td>
+      <td>${l.tmax.toFixed(1)} °C</td><td>${l.tmin.toFixed(1)} °C</td><td>${Math.round(l.chuva)} mm</td><td>${l.dias}</td></tr>`).join("");
+}
+
+// ---------- aba Previsão ----------
+let previsao = null;
+const DIAS = ["dom","seg","ter","qua","qui","sex","sáb"];
+const gPrev = new Chart(document.getElementById("gPrev"), {
+  data:{labels:[], datasets:[
+    {type:"line", label:"Máxima (°C)", data:[], borderColor:"#e4572e", backgroundColor:"#e4572e", tension:.3, yAxisID:"y"},
+    {type:"line", label:"Mínima (°C)", data:[], borderColor:"#1fa67a", backgroundColor:"#1fa67a", tension:.3, yAxisID:"y"},
+    {type:"bar",  label:"Chuva (mm)", data:[], backgroundColor:"rgba(44,123,182,.35)", yAxisID:"y2"}]},
+  options:{plugins:{legend:{position:"bottom",labels:{boxWidth:10}}},
+    scales:{y:{title:{display:true,text:"°C"}}, y2:{position:"right",beginAtZero:true,grid:{display:false},title:{display:true,text:"mm"}}}}});
+
+async function carregarPrevisao(){
+  const url = "https://api.open-meteo.com/v1/forecast?" + new URLSearchParams({
+    latitude: CIDADES.map(c=>c[2]).join(","), longitude: CIDADES.map(c=>c[3]).join(","),
+    timezone:"America/Sao_Paulo", forecast_days:"7",
+    daily:"temperature_2m_max,temperature_2m_min,precipitation_sum"});
+  const r = await (await fetch(url)).json();
+  previsao = {};
+  (Array.isArray(r) ? r : [r]).forEach((x,i)=>{ previsao[CIDADES[i][0]] = x.daily; });
+}
+const rotDia = t => { const d = new Date(t+"T12:00:00"); return `${DIAS[d.getDay()]} ${t.slice(8,10)}/${t.slice(5,7)}`; };
+
+async function desenharPrevisao(){
+  if(!previsao){
+    tabPrev.innerHTML = "<tr><td>Carregando previsão…</td></tr>";
+    try { await carregarPrevisao(); } catch(e){ tabPrev.innerHTML = `<tr><td>Erro ao buscar previsão: ${e.message}</td></tr>`; return; }
+  }
+  const sel = selCidade.value, d = previsao[sel];
+  prevTit.textContent = `${sel} — próximos 7 dias`;
+  gPrev.data.labels = d.time.map(rotDia);
+  gPrev.data.datasets[0].data = d.temperature_2m_max;
+  gPrev.data.datasets[1].data = d.temperature_2m_min;
+  gPrev.data.datasets[2].data = d.precipitation_sum;
+  gPrev.update();
+  const dias = previsao[CIDADES[0][0]].time;
+  tabPrev.innerHTML = "<tr><th>Capital</th>" + dias.map(t=>`<th>${rotDia(t)}</th>`).join("") + "</tr>" +
+    CIDADES.map(c=>{ const p = previsao[c[0]];
+      return `<tr class="${c[0]===sel?"sel":""}"><td>${c[0]} (${c[1]})</td>` + p.time.map((_,i)=>
+        `<td class="dia"><span class="max">${Math.round(p.temperature_2m_max[i])}°</span> / <span class="min">${Math.round(p.temperature_2m_min[i])}°</span>
+         <span class="ch">${p.precipitation_sum[i] >= 1 ? "🌧 " + p.precipitation_sum[i].toFixed(0) + " mm" : "☀ –"}</span></td>`).join("") + "</tr>";
+    }).join("");
+}
+
+// ---------- troca de abas ----------
+let abaAtual = "mapa";
+document.querySelectorAll(".abas button").forEach(bt => bt.onclick = () => {
+  document.querySelectorAll(".abas button").forEach(b => b.classList.toggle("ativo", b === bt));
+  abaAtual = bt.dataset.aba;
+  document.querySelectorAll(".vista").forEach(v => v.classList.toggle("ativa", v.id === abaAtual));
+  if (abaAtual === "mapa") mapa.invalidateSize();
+  atualizar();
+});
+
+function atualizar(){
+  desenharGraficos();
+  if (abaAtual === "mapa") desenharMapa();
+  if (abaAtual === "vComp") desenharComparacao();
+  if (abaAtual === "vPrev") desenharPrevisao();
+}
 
 (async()=>{
   CIDADES.forEach(c=>selCidade.add(new Option(`${c[0]} (${c[1]})`, c[0])));
